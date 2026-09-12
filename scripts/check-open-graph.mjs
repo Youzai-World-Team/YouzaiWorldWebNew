@@ -13,7 +13,7 @@ assert.equal(realpathSync(process.cwd()), realpathSync(root), '请在 YouzaiWorl
 const require = createRequire(import.meta.url)
 const nuxtRequire = createRequire(require.resolve('nuxt/package.json'))
 const load = name => import(pathToFileURL(nuxtRequire.resolve(name)).href)
-const {createHeadCore, useSeoMeta} = await load('@unhead/vue')
+const {createHeadCore, useHead} = await load('@unhead/vue')
 const {createHead, renderSSRHead} = await load('@unhead/vue/server')
 const read = path => readFileSync(join(root, path), 'utf8')
 const ast = source => babelParse(source, {sourceType: 'module', plugins: ['typescript']}).program.body
@@ -25,9 +25,9 @@ function executable(source) {
   return stripTypeScriptTypes(source.replace(/^export /gm, '').replaceAll('import.meta.client', 'false'))
 }
 
-const makeSeo = new Function('toValue', 'useRoute', 'useSeoMeta',
+const makeSeo = new Function('toValue', 'useRoute', 'useHead',
   `${executable(read('app/composables/usePageSeo.ts'))}\nreturn usePageSeo`)
-const seoFor = (route, head) => makeSeo(toValue, () => route, input => useSeoMeta(input, {head}))
+const seoFor = (route, head) => makeSeo(toValue, () => route, input => useHead(input, {head}))
 
 const required = ['og:title', 'og:description', 'og:image', 'og:url', 'og:type']
 async function checkHead(head, expectedUrl) {
@@ -54,6 +54,18 @@ async function checkHead(head, expectedUrl) {
   assert.equal(meta['og:image:height'], '1024')
   assert.equal(meta['og:image:type'], 'image/webp')
   assert.equal(new URL(meta['og:image']).origin, 'https://assets.mcyzw.top')
+  for (const [itemprop, content] of [
+    ['name', titleTags[0].textContent],
+    ['image', meta['og:image']],
+    ['description', descriptionTags[0].props.content],
+  ]) {
+    const matches = tags.filter(tag => tag.tag === 'meta' && tag.props.itemprop === itemprop)
+    assert.equal(matches.length, 1, `QQ itemprop="${itemprop}" 必须且只能出现一次。`)
+    assert.equal(matches[0].props.content, content, `QQ ${itemprop} 应复用页面元信息。`)
+    assert.ok(headTags.includes(`itemprop="${itemprop}"`), `QQ ${itemprop} 必须输出到 head。`)
+    assert.ok(!`${bodyTags}${bodyTagsOpen}`.includes(`itemprop="${itemprop}"`))
+    if (itemprop === 'description') assert.equal(matches[0], descriptionTags[0], 'QQ 与 SEO 共用同一个 description 标签。')
+  }
   return {meta, title: titleTags[0].textContent, description: String(descriptionTags[0].props.content)}
 }
 
@@ -93,8 +105,8 @@ for (const file of files) {
   assert.equal(result.description, call.arguments[1].value)
   assert.equal(result.meta['og:title'], result.title)
   assert.equal(result.meta['og:description'], result.description)
-  pages.push({path, invoke, image: result.meta['og:image']})
-  console.log(`PASS SSR ${path}`)
+  pages.push({path, invoke, title: result.title, image: result.meta['og:image']})
+  console.log(`PASS SSR Open Graph + QQ ${path}`)
 }
 assert.ok(pages.length > 0)
 assert.ok(errorScript, '缺少全局错误页。')
@@ -140,15 +152,26 @@ assert.equal(limited.description, description.value)
 scope.stop()
 entry.dispose()
 assert.ok(!(await clientHead.resolveTags()).some(tag => required.includes(tag.props.property)))
+assert.ok(!(await clientHead.resolveTags()).some(tag => tag.props.itemprop))
 
+let previousPage
 for (const page of pages) {
   route.fullPath = page.path
   const pageScope = effectScope()
   const pageEntry = pageScope.run(() => page.invoke(seoFor(route, clientHead)))
-  await checkHead(clientHead, `https://mcyzw.top${page.path}`)
-  pageScope.stop()
-  pageEntry.dispose()
+  // 新旧页面的 head 条目同时存在时，也只应保留当前页面的 OG 和 QQ 标签。
+  await nextTick()
+  assert.equal((await checkHead(clientHead, `https://mcyzw.top${page.path}`)).title, page.title)
+  if (previousPage) {
+    previousPage.scope.stop()
+    previousPage.entry.dispose()
+    assert.equal((await checkHead(clientHead, `https://mcyzw.top${page.path}`)).title, page.title)
+  }
+  previousPage = {scope: pageScope, entry: pageEntry}
 }
+previousPage.scope.stop()
+previousPage.entry.dispose()
+assert.ok(!(await clientHead.resolveTags()).some(tag => tag.props.itemprop))
 const errorProps = reactive({error: {statusCode: 404}})
 route.fullPath = '/missing-page'
 const errorScope = effectScope()
@@ -158,7 +181,7 @@ await nextTick()
 const changedError = await checkHead(clientHead, 'https://mcyzw.top/missing-page')
 assert.equal(changedError.meta['og:title'], '503 服务暂时不可用 - Youzai World')
 errorScope.stop()
-console.log('PASS 客户端路由与元信息更新、查询参数、锚点、字符限制、页面切换去重')
+console.log('PASS Open Graph / QQ 客户端更新、查询参数、锚点、字符限制、页面切换去重与清理')
 
 for (const image of new Set(pages.map(page => page.image))) {
   const imagePath = resolve(root, '../YouzaiWorldWebAssets/public', new URL(image).pathname.slice(1))
@@ -173,4 +196,4 @@ for (const image of new Set(pages.map(page => page.image))) {
   assert.equal(webp.readUIntLE(27, 3) + 1, 1024)
   console.log(`PASS 现有网站 icon：1024×1024 WebP，${webp.length} 字节`)
 }
-console.log(`全部通过：${files.length} 个 Vue 文件静态检查，${pages.length} 个路由及全局错误页的 Open Graph 验证。`)
+console.log(`全部通过：${files.length} 个 Vue 文件静态检查，${pages.length} 个路由及全局错误页的 Open Graph / QQ 外链卡片元信息验证。`)

@@ -95,13 +95,15 @@ YouzaiWorldWebNew/
 
 ## 页面分享元信息
 
-所有路由页面和全局错误页在 `setup` 中调用 `app/composables/usePageSeo.ts`，统一生成 `<title>`、`description` 和 Open Graph 标签。分享标题最多 30 字，描述最多 60 字；优先复用页面原有标题和描述。标签由 Nuxt SSR / 预渲染输出到 `<head>`，并在客户端导航时更新。
+所有路由页面和全局错误页在 `setup` 中调用 `app/composables/usePageSeo.ts`，统一生成 `<title>`、`description`、Open Graph 和 QQ 外链卡片元信息。Open Graph 分享标题最多 30 字，描述最多 60 字；优先复用页面原有标题和描述。标签由 Nuxt SSR / 预渲染输出到 `<head>`，并在客户端导航时更新。
+
+QQ 外链卡片按[《自定义 QQ 发网址展示卡片内容》](https://cloud.tencent.cn/developer/article/1144020)提供 `meta[itemprop="name"]`、`meta[itemprop="image"]` 和 `meta[name="description"][itemprop="description"]`，分别复用当前页面标题、网站 icon 和页面描述。QQ 与常规 SEO 共用同一个描述标签，页面切换时自动更新并去重。QQ 实际卡片展示仍取决于客户端抓取与缓存；这些标签提供卡片内容，不会强制将消息转换为卡片。
 
 `og:url` 使用正式站点 `https://mcyzw.top`，保留当前路由路径和查询参数。锚点不会发送给服务端，因此不包含在分享 URL 中，以保持服务端和客户端输出一致。
 
 所有页面直接复用网站现有 icon：`https://assets.mcyzw.top/images/logocircle.webp`（1024×1024 WebP，15,890 字节，小于 2 MB），尺寸和类型标签与原图一致，无需新增或单独部署分享封面。Open Graph 提供抓取元信息；微信实际卡片展示受其抓取、缓存和客户端策略影响。需要通过微信提供的接口控制分享内容时，还需接入具备相应权限的微信公众号 JS-SDK。
 
-本地验证（Node.js 22.13+，已安装官网依赖，静态资源项目位于同级目录）：在 `YouzaiWorldWebNew` 目录运行 `node scripts/check-open-graph.mjs`。检查覆盖全部 Vue 脚本与模板、8 个路由和错误页的实际 head 标签输出、客户端更新、字符限制、绝对 URL、标签去重及封面文件尺寸和大小；不会运行构建或启动服务器，也不会请求线上接口。
+本地验证（Node.js 22.13+，已安装官网依赖，静态资源项目位于同级目录）：在 `YouzaiWorldWebNew` 目录运行 `node scripts/check-open-graph.mjs`。检查覆盖全部 Vue 脚本与模板、8 个路由和错误页的 Open Graph / QQ head 标签输出、共用描述标签、客户端更新、字符限制、绝对 URL、新旧页面切换时的标签去重与清理，以及封面文件尺寸和大小；不会运行构建或启动服务器，也不会请求线上接口。
 
 ## 相关项目
 
