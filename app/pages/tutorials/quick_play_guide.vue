@@ -4,8 +4,12 @@ import NoticeBanner from '~/components/ui/NoticeBanner.vue'
 import guideContent from '~/assets/guide/quick-play-guide.html?raw'
 import PageHero from "~/components/ui/PageHero.vue";
 import Breadcrumbs from "~/components/ui/Breadcrumbs.vue";
+import {usePageSeo} from '~/composables/usePageSeo'
 
-useHead({title: '快速游玩指南 - Youzai World'})
+usePageSeo(
+  '快速游玩指南 - Youzai World',
+  '了解客户端安装、加入服务器与基础玩法，快速开始悠哉世界的冒险；部分内容仍在更新中。',
+)
 
 const allToc = [
   {id: 'section1', label: '1 获取客户端'},

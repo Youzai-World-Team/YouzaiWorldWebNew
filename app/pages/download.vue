@@ -5,8 +5,12 @@ import Breadcrumbs from '~/components/ui/Breadcrumbs.vue'
 import type { DownloadProject } from '~/types'
 import { fetchDownloadProjects } from '~/composables/useDownloads'
 import { launcherDownloads } from '~/utils/downloads'
+import {usePageSeo} from '~/composables/usePageSeo'
 
-useHead({ title: '下载中心 - Youzai World' })
+usePageSeo(
+  '下载中心 - Youzai World',
+  '下载悠哉世界整合包、核心模组与 Minecraft 启动器，按照安装指南快速加入服务器。',
+)
 
 const projects = ref<DownloadProject[]>([])
 const loading = ref(true)

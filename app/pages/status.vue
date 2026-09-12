@@ -2,8 +2,12 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import PageHero from '~/components/ui/PageHero.vue'
 import Breadcrumbs from '~/components/ui/Breadcrumbs.vue'
+import {usePageSeo} from '~/composables/usePageSeo'
 
-useHead({ title: '服务器状态监控 - Youzai World' })
+usePageSeo(
+  '服务器状态监控 - Youzai World',
+  '查看悠哉世界服务器与公共服务的运行状态、在线玩家、连接延迟及最近 24 小时可用性。',
+)
 
 const STATUS_URL = 'https://status.mcyzw.top/api/status'
 const MAX_HISTORY_POINTS = 96

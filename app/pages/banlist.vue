@@ -4,8 +4,12 @@ import PageHero from '~/components/ui/PageHero.vue'
 import Breadcrumbs from '~/components/ui/Breadcrumbs.vue'
 import CountUp from '~/components/ui/CountUp.vue'
 import type {PenaltyRecord} from '~/types'
+import {usePageSeo} from '~/composables/usePageSeo'
 
-useHead({title: '玩家处罚记录 - Youzai World'})
+usePageSeo(
+  '玩家处罚记录 - Youzai World',
+  '查询悠哉世界玩家处罚记录，查看封禁、禁言与警告的原因、时间和处理状态。',
+)
 
 const API = 'https://api.mcyzw.top/api/bans'
 

@@ -3,8 +3,12 @@ import {computed, ref} from 'vue'
 import PageHero from '~/components/ui/PageHero.vue'
 import Breadcrumbs from '~/components/ui/Breadcrumbs.vue'
 import NoticeBanner from '~/components/ui/NoticeBanner.vue'
+import {usePageSeo} from '~/composables/usePageSeo'
 
-useHead({title: '教程中心主页 - Youzai World'})
+usePageSeo(
+  '教程中心主页 - Youzai World',
+  '在这里找到所有服务器相关教程，帮助您更好地游玩悠哉世界。',
+)
 
 interface Tutorial {
   id: number

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {computed} from 'vue'
 import type {NuxtError} from '#app'
+import {usePageSeo} from '~/composables/usePageSeo'
 
 const props = defineProps<{ error: NuxtError }>()
 
@@ -82,6 +83,11 @@ const errorContent = computed(() => {
           }
   }
 })
+
+usePageSeo(
+  () => `${code.value} ${errorContent.value.title} - Youzai World`,
+  () => errorContent.value.description,
+)
 
 const suggestions = [
   {label: '网站首页', to: '/'},

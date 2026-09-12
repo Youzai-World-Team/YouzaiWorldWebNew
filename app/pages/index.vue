@@ -9,8 +9,12 @@ import {fetchActivities} from '~/composables/useActivities'
 import {strengths, team} from '~/utils/home'
 import {useClipboard} from '~/composables/useClipboard'
 import type {Trend} from '~/types'
+import {usePageSeo} from '~/composables/usePageSeo'
 
-useHead({title: '主页 - Youzai World'})
+usePageSeo(
+  '主页 - Youzai World',
+  '欢迎来到悠哉世界 Minecraft 服务器，了解特色玩法、最新动态与活动，下载整合包，开启冒险。',
+)
 
 const previewTrends = ref<Trend[]>([])
 const {copiedKey, copy} = useClipboard()

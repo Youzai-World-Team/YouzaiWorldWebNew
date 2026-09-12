@@ -3,8 +3,12 @@ import {computed, onBeforeUnmount, onMounted, ref} from 'vue'
 import PageHero from '~/components/ui/PageHero.vue'
 import Breadcrumbs from '~/components/ui/Breadcrumbs.vue'
 import type {Donator} from '~/types'
+import {usePageSeo} from '~/composables/usePageSeo'
 
-useHead({title: '捐赠 - Youzai World'})
+usePageSeo(
+  '捐赠 - Youzai World',
+  '支持悠哉世界服务器运营，了解捐赠方式，查看捐赠记录，感谢每一位支持者。',
+)
 
 // 捐赠者列表 API（替代原先硬编码的数据）
 const DONORS_API = 'https://api.mcyzw.top/api/donors'

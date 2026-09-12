@@ -93,6 +93,16 @@ YouzaiWorldWebNew/
 
 ---
 
+## 页面分享元信息
+
+所有路由页面和全局错误页在 `setup` 中调用 `app/composables/usePageSeo.ts`，统一生成 `<title>`、`description` 和 Open Graph 标签。分享标题最多 30 字，描述最多 60 字；优先复用页面原有标题和描述。标签由 Nuxt SSR / 预渲染输出到 `<head>`，并在客户端导航时更新。
+
+`og:url` 使用正式站点 `https://mcyzw.top`，保留当前路由路径和查询参数。锚点不会发送给服务端，因此不包含在分享 URL 中，以保持服务端和客户端输出一致。
+
+所有页面直接复用网站现有 icon：`https://assets.mcyzw.top/images/logocircle.webp`（1024×1024 WebP，15,890 字节，小于 2 MB），尺寸和类型标签与原图一致，无需新增或单独部署分享封面。Open Graph 提供抓取元信息；微信实际卡片展示受其抓取、缓存和客户端策略影响。需要通过微信提供的接口控制分享内容时，还需接入具备相应权限的微信公众号 JS-SDK。
+
+本地验证（Node.js 22.13+，已安装官网依赖，静态资源项目位于同级目录）：在 `YouzaiWorldWebNew` 目录运行 `node scripts/check-open-graph.mjs`。检查覆盖全部 Vue 脚本与模板、8 个路由和错误页的实际 head 标签输出、客户端更新、字符限制、绝对 URL、标签去重及封面文件尺寸和大小；不会运行构建或启动服务器，也不会请求线上接口。
+
 ## 相关项目
 
 - **YouzaiWorldCore**：服务器核心模组（<https://github.com/Youzai-World-Team/YouzaiWorldCore>）

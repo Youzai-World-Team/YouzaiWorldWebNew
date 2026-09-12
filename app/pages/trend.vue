@@ -5,8 +5,12 @@ import Breadcrumbs from '~/components/ui/Breadcrumbs.vue'
 import {fetchActivities} from '~/composables/useActivities'
 import {trendFilterOptions, trendTypeClasses, trendTypeLabels} from '~/utils/trends'
 import type {Trend} from '~/types'
+import {usePageSeo} from '~/composables/usePageSeo'
 
-useHead({title: '服务器动态 - Youzai World'})
+usePageSeo(
+  '服务器动态 - Youzai World',
+  '记录 Youzai World 服务器的每一次更新、维护和重要事件。',
+)
 
 const INITIAL = 5
 const STEP = 5
