@@ -63,7 +63,7 @@ export interface result {
 
 export async function fetchMinecraftStatus(
     host: string,
-    port: number = 25565,
+    port: number = 25703,
 ): Promise<McStatus> {
     try {
         const res: Response = await fetch(STATUS_WORKER, {cache: 'no-cache'})

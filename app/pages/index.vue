@@ -213,7 +213,7 @@ onMounted(async () => {
             <h3>服务器状态</h3>
             <div class="download-section">
               <p>在此处可以查看服务器当前在线人数~</p>
-              <ServerStatusInline server="play.mcyzw.top" :port="25565"/>
+              <ServerStatusInline server="play.mcyzw.top" :port="25703"/>
               <NuxtLink to="/status" class="internal-link">查看详细信息</NuxtLink>
             </div>
           </div>

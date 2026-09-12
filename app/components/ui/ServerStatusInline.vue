@@ -7,7 +7,7 @@ const props = withDefaults(
       server: string
       port?: number
     }>(),
-    {port: 25565},
+    {port: 25703},
 )
 
 type State = 'loading' | 'online' | 'offline'
