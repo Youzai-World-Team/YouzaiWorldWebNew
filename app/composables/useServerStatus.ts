@@ -7,7 +7,12 @@ export interface McPlayers {
     }[]
 }
 
+export type StatusTone = 'operational' | 'degraded' | 'outage' | 'unknown'
+
 export interface McStatus {
+    status: StatusTone
+    stale?: boolean
+    lastSuccessAt?: number
     online: boolean
     host: string
     port: number | string
@@ -32,7 +37,7 @@ export interface NodeData {
 
 export interface AvailabilityPoint {
     time: number
-    status: 'online' | 'offline'
+    status: 'online' | 'offline' | 'unknown'
 }
 
 export interface AvailabilityData {
@@ -66,12 +71,18 @@ export async function fetchMinecraftStatus(
     port: number = 25703,
 ): Promise<McStatus> {
     try {
-        const res: Response = await fetch(STATUS_WORKER, {cache: 'no-cache'})
+        const res: Response = await fetch(STATUS_WORKER, {cache: 'no-store', signal: AbortSignal.timeout(12_000)})
         if (!res.ok) throw new Error(`HTTP ${res.status}`)
         const payload = await res.json() as any
         const data = payload.minecraft as any
-        let isOnline = data?.online === true;
+        if (!data || typeof data.online !== 'boolean') throw new Error('状态数据格式异常')
+        if (data.address !== `${host}:${port}`) throw new Error('状态站未监控此服务器地址')
+        const status: StatusTone = data.status === 'operational' || data.status === 'degraded' || data.status === 'outage' ? data.status : 'unknown'
+        const isOnline = (status === 'operational' || status === 'degraded') && data.online === true;
         return {
+            status: isOnline || status === 'outage' ? status : 'unknown',
+            stale: data.stale === true,
+            lastSuccessAt: data.lastSuccessAt,
             online: isOnline,
             host,
             port,
@@ -81,10 +92,11 @@ export async function fetchMinecraftStatus(
             version: isOnline ? data.version : undefined,
             protocol: isOnline ? data.protocol : undefined,
             delay: isOnline ? data.latencyMs : undefined,
-            error: isOnline ? undefined : data?.message || '服务器离线',
+            error: isOnline ? undefined : data?.message || (status === 'outage' ? '服务器离线' : '状态未知'),
         }
     } catch (err) {
         return {
+            status: 'unknown',
             online: false,
             host,
             port,
@@ -94,7 +106,7 @@ export async function fetchMinecraftStatus(
 }
 
 export async function fetchNodeServices(): Promise<NodeServicesResponse> {
-    const res = await fetch(STATUS_WORKER, {cache: 'no-cache'})
+    const res = await fetch(STATUS_WORKER, {cache: 'no-store', signal: AbortSignal.timeout(12_000)})
     if (!res.ok) throw new Error(`HTTP ${res.status}`)
     const payload = await res.json() as any
     const node = payload.node
@@ -115,14 +127,14 @@ export async function fetchNodeServices(): Promise<NodeServicesResponse> {
 }
 
 export async function fetchAvailability(): Promise<AvailabilityData> {
-    const res = await fetch(STATUS_HISTORY, {cache: 'no-cache'})
+    const res = await fetch(STATUS_HISTORY, {cache: 'no-store', signal: AbortSignal.timeout(12_000)})
     if (!res.ok) throw new Error(`HTTP ${res.status}`)
     const payload = await res.json() as any
     const samples = Array.isArray(payload.samples) ? payload.samples : []
     return {
         [NODE_NAME]: samples.map((sample: any) => ({
             time: Number(sample.capturedAt),
-            status: sample?.node?.status === 'operational' || sample?.node?.status === 'degraded' ? 'online' : 'offline',
+            status: sample?.node?.status === 'operational' || sample?.node?.status === 'degraded' ? 'online' : sample?.node?.status === 'outage' ? 'offline' : 'unknown',
         })).filter((point: AvailabilityPoint) => Number.isFinite(point.time) && point.time > 0),
     }
 }

@@ -1355,6 +1355,10 @@ details details details {
   border-left: 4px solid #e74c3c;
 }
 
+.server-status.unknown {
+  color: var(--text-color);
+}
+
 .server-status.inloading {
   border-left: 4px solid #e39211;
 }

@@ -17,18 +17,21 @@ interface ServiceStatus {
   id: string
   name: string
   description: string
-  status: Exclude<Tone, 'unknown'>
+  status: Tone
   latencyMs: number | null
   message: string
 }
+interface AvailabilitySummary { onlinePercent: number | null; coveragePercent: number }
 interface StatusSnapshot {
   generatedAt: number
   refreshAfterMs?: number
   overall: Tone
   services: ServiceStatus[]
-  node: { name: string; status: Tone; timestamp: number | null; systemType: string | null; cpuUsage: number | null; memoryUsage: number | null; message: string }
-  minecraft: { address: string; status: Tone; online: boolean; playersOnline: number | null; playersMax: number | null; version: string | null; protocol: string | null; latencyMs: number | null; message: string }
-  history: { time: number; status: 'online' | 'offline' }[]
+  node: { name: string; status: Tone; timestamp: number | null; systemType: string | null; cpuUsage: number | null; memoryUsage: number | null; message: string; stale?: boolean; lastSuccessAt?: number }
+  minecraft: { address: string; status: Tone; online: boolean; playersOnline: number | null; playersMax: number | null; version: string | null; protocol: string | null; latencyMs: number | null; message: string; stale?: boolean; lastSuccessAt?: number }
+  history: { time: number; status: 'online' | 'offline' | 'unknown' }[]
+  minecraftHistory?: StatusSnapshot['history']
+  availability?: { node: AvailabilitySummary; minecraft: AvailabilitySummary }
   errors?: Record<string, string>
   stale?: boolean
 }
@@ -40,8 +43,9 @@ const refreshing = ref(false)
 let timer: number | undefined
 
 const overallLabel = computed(() => ({ operational: '运行正常', degraded: '部分异常', outage: '服务中断', unknown: '状态未知' }[snapshot.value?.overall || 'unknown']))
-const history = computed(() => snapshot.value?.history?.slice(-MAX_HISTORY_POINTS) || [])
-const uptime = computed(() => history.value.length ? (history.value.filter((point) => point.status === 'online').length / history.value.length) * 100 : null)
+const history = computed(() => snapshot.value?.minecraftHistory?.slice(-MAX_HISTORY_POINTS) || [])
+const nodeHistory = computed(() => snapshot.value?.history || [])
+const uptime = computed(() => snapshot.value?.availability?.minecraft.onlinePercent ?? null)
 const nodeOnline = computed(() => snapshot.value?.node.status === 'operational' || snapshot.value?.node.status === 'degraded')
 const cpu = computed(() => formatPercent(snapshot.value?.node.cpuUsage))
 const memory = computed(() => formatPercent(snapshot.value?.node.memoryUsage))
@@ -70,6 +74,7 @@ async function loadStatus() {
     snapshot.value = await $fetch<StatusSnapshot>(STATUS_URL, { cache: 'no-store' })
   } catch (error: any) {
     errorMessage.value = error?.data?.message || error?.message || '状态数据暂时无法获取'
+    if (snapshot.value && Date.now() - snapshot.value.generatedAt > 6 * 60 * 1000) snapshot.value = null
   } finally {
     loading.value = false
     refreshing.value = false
@@ -118,7 +123,7 @@ onBeforeUnmount(() => { if (timer) window.clearTimeout(timer) })
 
           <div class="status-detail-grid">
             <article class="status-detail-card">
-              <div class="status-card-title"><h3>{{ snapshot.node.name }}</h3><strong :class="`tone-${snapshot.node.status}`"><i></i>{{ nodeOnline ? '在线' : statusLabel(snapshot.node.status) }}</strong></div>
+              <div class="status-card-title"><h3>{{ snapshot.node.name }}</h3><strong :class="`tone-${snapshot.node.status}`"><i></i>{{ nodeOnline ? (snapshot.node.stale ? '最近在线' : '在线') : statusLabel(snapshot.node.status) }}</strong></div>
               <div class="status-metrics">
                 <div><span>系统类型</span><strong>{{ snapshot.node.systemType || '-' }}</strong></div>
                 <div><span>CPU 使用率</span><strong>{{ cpu }}</strong></div>
@@ -129,7 +134,7 @@ onBeforeUnmount(() => { if (timer) window.clearTimeout(timer) })
             </article>
 
             <article class="status-detail-card">
-              <div class="status-card-title"><h3>Minecraft 游戏服务</h3><strong :class="`tone-${snapshot.minecraft.status}`"><i></i>{{ snapshot.minecraft.online ? '在线' : statusLabel(snapshot.minecraft.status) }}</strong></div>
+              <div class="status-card-title"><h3>Minecraft 游戏服务</h3><strong :class="`tone-${snapshot.minecraft.status}`"><i></i>{{ snapshot.minecraft.online ? (snapshot.minecraft.stale ? '最近在线' : '在线') : statusLabel(snapshot.minecraft.status) }}</strong></div>
               <div v-if="snapshot.minecraft.online" class="status-metrics">
                 <div><span>服务器地址</span><strong>{{ snapshot.minecraft.address }}</strong></div>
                 <div><span>在线玩家</span><strong>{{ snapshot.minecraft.playersOnline ?? 0 }} / {{ snapshot.minecraft.playersMax ?? 0 }}</strong></div>
@@ -141,11 +146,17 @@ onBeforeUnmount(() => { if (timer) window.clearTimeout(timer) })
           </div>
 
           <article class="status-history-card">
-            <div class="status-card-title"><h3>最近 24 小时可用性</h3><strong>{{ uptime == null ? '-' : `${uptime.toFixed(1)}%` }}</strong></div>
+            <div class="status-card-title"><h3>最近 24 小时 Minecraft 在线率</h3><strong>{{ uptime == null ? '-' : `${uptime.toFixed(1)}%` }}</strong></div>
             <div v-if="history.length" class="status-history-chart" role="img" :aria-label="`最近 24 小时可用性 ${uptime?.toFixed(1)}%`">
-              <span v-for="point in history" :key="`${point.time}-${point.status}`" :class="`history-${point.status}`" :title="`${formatTime(point.time)} ${point.status === 'online' ? '在线' : '离线'}`"></span>
+              <span v-for="point in history" :key="`${point.time}-${point.status}`" :class="`history-${point.status}`" :title="`${formatTime(point.time)} ${point.status === 'online' ? '在线' : point.status === 'offline' ? '离线' : '状态未知'}`"></span>
             </div>
             <p v-else class="status-card-note">暂无历史监控数据。</p>
+            <p class="status-card-note">监控覆盖率：{{ snapshot.availability?.minecraft.coveragePercent.toFixed(1) ?? '-' }}%；未知状态不计为离线。</p>
+            <div class="status-card-title"><h3>运行节点在线率</h3><strong>{{ snapshot.availability?.node.onlinePercent == null ? '-' : `${snapshot.availability.node.onlinePercent.toFixed(1)}%` }}</strong></div>
+            <div v-if="nodeHistory.length" class="status-history-chart" role="img" aria-label="最近 24 小时运行节点状态">
+              <span v-for="point in nodeHistory" :key="point.time" :class="`history-${point.status}`" :title="`${formatTime(point.time)} ${point.status === 'online' ? '在线' : point.status === 'offline' ? '离线' : '状态未知'}`"></span>
+            </div>
+            <p class="status-card-note">节点监控覆盖率：{{ snapshot.availability?.node.coveragePercent.toFixed(1) ?? '-' }}%</p>
             <div v-if="history.length" class="status-history-axis"><span>24 小时前</span><span>现在</span></div>
           </article>
         </template>
@@ -189,6 +200,7 @@ onBeforeUnmount(() => { if (timer) window.clearTimeout(timer) })
 .status-history-card > .status-card-title strong { font-size: 24px; color: var(--accent-color); }
 .status-history-chart { display: grid; grid-template-columns: repeat(96, minmax(3px, 1fr)); gap: 3px; height: 72px; margin-top: 24px; }
 .status-history-chart span { border-radius: 2px; background: #2e9c68; }
+.status-history-chart .history-unknown { background: var(--text-color); opacity: .3; }
 .status-history-chart .history-offline { background: #d5524b; }
 .status-history-axis { margin-top: 8px; color: rgba(52, 94, 84, .72); font-size: 12px; }
 @media (max-width: 900px) { .status-service-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

@@ -2,6 +2,8 @@
 
 「悠哉世界」Minecraft 多人服务器的官方网站，提供服务器状态监控、聊天区、动态与活动展示、下载中心、教程中心等内容。前端基于 **Nuxt 4**（SSR + 预渲染），后端 API 与部署服务基于 **Rust（actix-web）**。
 
+服务器状态保留“未知”，检测失败不显示为离线；首页状态组件每分钟复测。状态页分别展示节点与 Minecraft 历史及监控覆盖率，在线率读取状态 Worker 的原始样本统计，不再按图表红绿条计算。此功能需配套更新 `YouzaiWorldServiceStatus` 的状态接口。
+
 - 线上地址：<https://mcyzw.top>
 - 静态资源：<https://assets.mcyzw.top>（独立项目 YouzaiWorldWebAssets，部署于 Cloudflare Pages）
 

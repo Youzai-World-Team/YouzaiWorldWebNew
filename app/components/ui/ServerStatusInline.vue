@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {onMounted, ref} from 'vue'
+import {onMounted, onBeforeUnmount, ref, watch} from 'vue'
 import {fetchMinecraftStatus, type McStatus} from '~/composables/useServerStatus'
 
 const props = withDefaults(
@@ -10,36 +10,53 @@ const props = withDefaults(
     {port: 25703},
 )
 
-type State = 'loading' | 'online' | 'offline'
-const state = ref<State>('loading')
+const state = ref<'loading' | 'online' | 'offline' | 'unknown'>('loading')
 const data = ref<McStatus | null>(null)
+let timer: ReturnType<typeof setTimeout> | undefined
+let disposed = false
+let refreshing = false
 
-onMounted(async () => {
-  const result = await fetchMinecraftStatus(props.server, props.port)
-  data.value = result ?? {
-    online: false,
-    host: undefined,
-    port: NaN,
-    players: {online: NaN, max: NaN},
-    version: NaN,
-    delay: NaN,
-    error: undefined
-  } as unknown as McStatus
-  state.value = result?.online ? 'online' : 'offline'
+async function loadStatus() {
+  if (disposed || refreshing) return
+  refreshing = true
+  try {
+    const result = await fetchMinecraftStatus(props.server, props.port)
+    if (disposed) return
+    data.value = result
+    state.value = result.status === 'outage' ? 'offline' : result.online ? 'online' : 'unknown'
+  } finally {
+    refreshing = false
+    if (!disposed) {
+      if (timer) clearTimeout(timer)
+      timer = setTimeout(loadStatus, 60_000)
+    }
+  }
+}
+onMounted(() => {
+  void loadStatus()
+  document.addEventListener('visibilitychange', onVisibilityChange)
 })
+function onVisibilityChange() { if (!document.hidden) void loadStatus() }
+onBeforeUnmount(() => {
+  disposed = true
+  if (timer) clearTimeout(timer)
+  document.removeEventListener('visibilitychange', onVisibilityChange)
+})
+watch(() => [props.server, props.port], () => { if (!disposed) void loadStatus() })
 </script>
 
 <template>
   <div class="server-status" :class="state === 'loading' ? 'inloading' : state">
-    <div class="server-status-content">
+    <div class="server-status-content" :title="data?.error">
       <div class="server-status-details">
         <div class="server-status-title">
           <span class="status-indicator" :class="state === 'loading' ? 'inloading' : state"/>
           <template v-if="state === 'loading'">{{ server }} - 正在获取...</template>
           <template v-else-if="state === 'online'">
-            {{ server }} - 在线玩家数量: {{ data?.players?.online ?? 0 }}/{{ data?.players?.max ?? 0 }}
+            {{ server }} - {{ data?.stale ? '最近在线' : '在线' }}玩家数量: {{ data?.players?.online ?? 0 }}/{{ data?.players?.max ?? 0 }}
           </template>
-          <template v-else>{{ server }} - 获取失败</template>
+          <template v-else-if="state === 'offline'">{{ server }} - 离线</template>
+          <template v-else>{{ server }} - 状态未知</template>
         </div>
       </div>
     </div>
