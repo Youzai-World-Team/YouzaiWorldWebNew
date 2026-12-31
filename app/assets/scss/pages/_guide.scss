@@ -7,7 +7,8 @@
 }
 
 .tutorial-sidebar {
-  flex: 0 0 280px;
+  flex: 0 0 250px;
+  align-self: flex-start;
   background-color: var(--light-text);
   border-radius: 10px;
   padding: 20px;
@@ -20,6 +21,7 @@
 
 .tutorial-content {
   flex: 1;
+  min-width: 0;
   background-color: var(--light-text);
   border-radius: 10px;
   padding: 30px;
@@ -28,6 +30,8 @@
 
 .tutorial-nav {
   list-style: none;
+  margin: 0;
+  padding: 0;
 }
 
 .tutorial-nav li {
@@ -45,12 +49,13 @@
 }
 
 .tutorial-nav a:hover,
-.tutorial-nav a.active {
+.tutorial-nav a:focus-visible {
   background-color: var(--primary-color);
   color: var(--dark-color);
 }
 
 .tutorial-section {
+  scroll-margin-top: 100px;
   margin-bottom: 40px;
   padding-bottom: 30px;
   border-bottom: 1px solid rgba(52, 94, 84, 0.1);
@@ -87,57 +92,12 @@
   margin-bottom: 8px;
 }
 
-.tutorial-section code {
+.tutorial-section code,
+.tutorial-section kbd {
   background-color: rgba(168, 230, 207, 0.2);
   padding: 2px 6px;
   border-radius: 3px;
   font-family: monospace;
-}
-
-.tutorial-section pre {
-  background-color: rgba(52, 94, 84, 0.05);
-  padding: 15px;
-  border-radius: 5px;
-  overflow-x: auto;
-  margin: 15px 0;
-}
-
-.tutorial-section img {
-  max-width: 100%;
-  border-radius: 5px;
-  margin: 15px 0;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
-}
-
-.tutorial-nav-toggle {
-  display: none;
-  position: fixed;
-  bottom: 20px;
-  left: 20px;
-  z-index: 1000;
-  background-color: var(--accent-color);
-  color: var(--light-text);
-  border: none;
-  border-radius: 50%;
-  width: 50px;
-  height: 50px;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
-  cursor: pointer;
-  transition: all 0.3s ease;
-}
-
-.tutorial-nav-toggle:hover {
-  background-color: var(--dark-color);
-  transform: translateY(-3px);
-}
-
-.tutorial-nav-toggle span {
-  display: block;
-  width: 20px;
-  height: 2px;
-  background-color: var(--light-text);
-  margin: 3px auto;
-  transition: all 0.3s ease;
 }
 
 @media (max-width: 768px) {
@@ -149,86 +109,13 @@
   }
 
   .tutorial-sidebar {
-    position: fixed;
-    top: 100px;
-    left: -280px;
-    width: 280px;
-    height: 100vh;
-    z-index: 999;
-    transition: left 0.3s ease;
-    box-shadow: 5px 0 15px rgba(0, 0, 0, 0.1);
-    padding: 20px;
-  }
-
-  .tutorial-sidebar.active {
-    left: 10px;
+    flex: none;
+    position: static;
+    width: 100%;
+    max-height: none;
   }
 
   .tutorial-content {
     padding: 20px;
   }
-
-  .tutorial-nav-toggle {
-    display: block;
-  }
-}
-
-.tutorial-section video {
-  width: 100%;
-  max-width: 800px;
-  height: auto;
-  border-radius: 8px;
-  margin: 20px 0;
-  display: block;
-  background-color: #f5f5f5;
-  border: 1px solid rgba(52, 94, 84, 0.1);
-}
-
-.video-title {
-  text-align: center;
-  font-size: 0.9rem;
-  color: var(--dark-color);
-  margin-top: 8px;
-  font-weight: 500;
-  padding: 0 10px;
-}
-
-@media (max-width: 768px) {
-  .tutorial-section video {
-    border-radius: 6px;
-    margin: 15px 0;
-  }
-
-  .video-title {
-    font-size: 0.8rem;
-  }
-}
-
-.video-loading {
-  position: relative;
-  background-color: rgba(168, 230, 207, 0.1);
-  border-radius: 8px;
-  min-height: 200px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 20px 0;
-  border: 1px dashed var(--accent-color);
-}
-
-.video-loading::before {
-  content: '加载视频中...';
-  color: var(--dark-color);
-  font-size: 1rem;
-}
-
-.video-loading::after {
-  content: '';
-  width: 30px;
-  height: 30px;
-  border: 3px solid var(--accent-color);
-  border-top: 3px solid transparent;
-  border-radius: 50%;
-  animation: spin 1s linear infinite;
-  margin-left: 10px;
 }

@@ -20,14 +20,13 @@ export interface Trend {
 }
 
 export interface WorldInfo {
-  id: 'survival' | 'creative' | 'building' | 'more'
+  id: 'survival' | 'creative' | 'building'
   title: string
   subtitle?: string
   mainImage?: string
   sideImage: string
   desc?: string
   features?: string[]
-  applyLink?: string
 }
 
 export interface FeatureSlide {

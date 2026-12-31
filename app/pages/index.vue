@@ -7,13 +7,14 @@ import ChatBoard from '~/components/home/ChatBoard.vue'
 import ServerStatusInline from '~/components/ui/ServerStatusInline.vue'
 import {fetchActivities} from '~/composables/useActivities'
 import {strengths, team} from '~/utils/home'
+import {gameServer} from '~/utils/site'
 import {useClipboard} from '~/composables/useClipboard'
 import type {Trend} from '~/types'
 import {usePageSeo} from '~/composables/usePageSeo'
 
 usePageSeo(
   '主页 - Youzai World',
-  '欢迎来到悠哉世界 Minecraft 服务器，了解特色玩法、最新动态与活动，下载整合包，开启冒险。',
+  '了解悠哉世界的模组生存、机械动力、游玩指引与传送锚点，下载 Java 版整合包并加入服务器。',
 )
 
 const previewTrends = ref<Trend[]>([])
@@ -36,12 +37,9 @@ onMounted(async () => {
         <h2>关于服务器</h2>
         <div class="ranking-note">
           <p>
-            <strong>悠哉世界</strong>，一位腐竹以及管理员们共同维护着的服务器，<strong>2025 年 6 月</strong>开服至今。<br>
-            开始，只有服主在服里和班上同学游玩，后面发现班上游玩国际版的同学太少，遂决定开放。<br>
-            自 <strong>2026 年 1 月</strong>起，悠哉世界正式从 <strong>Bedrock 版</strong>迁移至 <strong>Java 版</strong>，以<strong>更开放、更灵活</strong>的模组生态，迎接<strong>更广阔的创造可能</strong>。此次迁移使服务器获得了
-            <strong>Java
-              版独有的红石机制</strong>、<strong>命令系统</strong>与<strong>社区资源</strong>，让<strong>建筑</strong>、<strong>生电</strong>与<strong>冒险体验全面提升</strong>。<br>
-            如今，我们<strong>依托 Java 版强大的服务器支持</strong>，实现了<strong>更稳定的多人在线环境</strong>、<strong>更丰富的游戏内容扩展</strong>，并逐步构建起<strong>兼容原版</strong>与<strong>轻度模组</strong>的特色玩法体系，致力于为每一位玩家打造<strong>更自由</strong>、<strong>更持久的</strong>游戏家园。<br>
+            悠哉世界最初是服主和同学一起游玩的服务器，于 2025 年 6 月开服，并在 2026 年 1 月迁移到 Java 版。
+            现在，我们使用 Minecraft Java {{ gameServer.version }} 和 {{ gameServer.loader }}，以 YouzaiWorldCore 提供世界切换、游玩指引、地图和传送。
+            你可以跟朋友探索遗迹、种地做饭，也可以搭一条机械动力生产线，或用 Macaw 的门窗和家具布置家园。
           </p>
           <br>
           <p style="text-align: right; font-weight: bold; font-style: italic;">
@@ -173,33 +171,33 @@ onMounted(async () => {
           <div class="join-info" id="join-server">
             <h3>服务器地址</h3>
             <div class="server-info-item">
-              <span class="info-label">IP 地址</span>
-              <span class="info-value">play.mcyzw.top</span>
+              <span class="info-label">游玩地址</span>
+              <span class="info-value">{{ gameServer.host }}</span>
               <button
                   class="copy-btn"
                   :class="{ copied: copiedKey === 'ip' }"
-                  @click="copy('play.mcyzw.top', 'ip')"
+                  @click="copy(gameServer.host, 'ip')"
               >{{ copiedKey === 'ip' ? '成功' : '复制' }}
               </button>
             </div>
             <div class="download-section">
               <img src="https://assets.mcyzw.top/images/info.svg" alt="信息" class="trend-icon">
               <p>
-                在您加入服务器之前，您还需要前往
-                <NuxtLink to="/download#download-packs" class="internal-link">此处</NuxtLink>
-                下载并安装服务器的整合包~
+                加入前请安装
+                <NuxtLink to="/download#download-packs" class="internal-link">服务器整合包</NuxtLink>
+                和匹配的 Core。
               </p>
             </div>
             <hr class="b-border">
             <section id="version" style="width: 0px; height: 0px;"/>
             <h3>版本信息</h3>
             <div class="server-info-item">
-              <span class="info-label">当前服务器版本</span>
-              <span class="info-value">Minecraft Fabric 26.2</span>
+              <span class="info-label">游戏版本</span>
+              <span class="info-value">Minecraft Java {{ gameServer.version }}</span>
             </div>
             <div class="server-info-item">
-              <span class="info-label">需用客户端版本</span>
-              <span class="info-value">Minecraft Java 26.2</span>
+              <span class="info-label">模组加载器</span>
+              <span class="info-value">{{ gameServer.loader }}</span>
             </div>
             <div class="download-section">
               <img src="https://assets.mcyzw.top/images/info.svg" alt="信息" class="trend-icon">
@@ -213,7 +211,7 @@ onMounted(async () => {
             <h3>服务器状态</h3>
             <div class="download-section">
               <p>在此处可以查看服务器当前在线人数~</p>
-              <ServerStatusInline server="play.mcyzw.top" :port="25703"/>
+              <ServerStatusInline :server="gameServer.host" :port="gameServer.port"/>
               <NuxtLink to="/status" class="internal-link">查看详细信息</NuxtLink>
             </div>
           </div>

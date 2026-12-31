@@ -66,7 +66,7 @@ function onContentSlideChange(sw: SwiperClass) {
           <div class="hero-content">
             <div class="album-info">
               <h2>{{ slide.title }}</h2>
-              <p style="color: white;" v-html="slide.description" />
+              <p>{{ slide.description }}</p>
             </div>
           </div>
         </SwiperSlide>

@@ -59,3 +59,11 @@ export const friendLinks = [
 ]
 
 export const SITE_START = '2025-10-31T20:00:00'
+
+export const gameServer = {
+  host: 'play.mcyzw.top',
+  port: 25703,
+  version: '26.3',
+  loader: 'Fabric',
+  java: 25,
+}

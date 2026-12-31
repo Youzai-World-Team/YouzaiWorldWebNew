@@ -5,6 +5,7 @@ import Breadcrumbs from '~/components/ui/Breadcrumbs.vue'
 import type { DownloadProject } from '~/types'
 import { fetchDownloadProjects } from '~/composables/useDownloads'
 import { launcherDownloads } from '~/utils/downloads'
+import { gameServer } from '~/utils/site'
 import {usePageSeo} from '~/composables/usePageSeo'
 
 usePageSeo(
@@ -30,7 +31,7 @@ const installSteps = computed(() => {
   const imagePrefix = selectedTutorial.value.imagePrefix
   return [
     {
-      text: `下载整合包和 Core；如果还没有 ${launcher}，请先在上方下载启动器。`,
+      text: `下载 Minecraft Java ${gameServer.version} 的服务器整合包。如果还没有 ${launcher}，请先在上方下载启动器。`,
       image: `https://assets.mcyzw.top/images/download_page/${imagePrefix}_step1.webp`,
       alt: `步骤 1：下载整合包、Core 和 ${launcher}`,
     },
@@ -45,9 +46,9 @@ const installSteps = computed(() => {
       alt: `步骤 3：将整合包拖入 ${launcher} 安装`,
     },
     {
-      text: `整合包安装完成后，将下载的 Core 拖动到 ${launcher} 页面中，触发自动安装弹窗后选择“是”继续。`,
+      text: `选中刚导入的实例。若缺少 Core，或需要更换版本，把匹配的 Core 安装到该实例的 mods 文件夹。更新时只保留一个 Core JAR。`,
       image: `https://assets.mcyzw.top/images/download_page/${imagePrefix}_step4.webp`,
-      alt: `步骤 4：将 Core 拖入 ${launcher} 安装`,
+      alt: `步骤 4：在整合包实例中安装 Core`,
     },
     {
       text: `在 ${launcher} 中选择已安装的整合包并启动游戏。`,
@@ -84,6 +85,10 @@ onMounted(async () => {
           </div>
           <span v-if="!loading && packs.length" class="download-section-count">{{ packs.length }} 项</span>
         </div>
+        <p>
+          服务器使用 Minecraft Java {{ gameServer.version }}（{{ gameServer.loader }}）。若链接失效或找不到匹配的整合包与 Core，
+          请到<NuxtLink to="/#join-qqqun" class="internal-link">官方 QQ 群</NuxtLink>获取。
+        </p>
         <div v-if="!loading && !packs.length" class="download-empty">暂未配置整合包。</div>
         <div v-else-if="packs.length" class="download-cards">
           <article v-for="item in packs" :key="item.id" class="download-card">

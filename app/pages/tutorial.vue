@@ -2,7 +2,6 @@
 import {computed, ref} from 'vue'
 import PageHero from '~/components/ui/PageHero.vue'
 import Breadcrumbs from '~/components/ui/Breadcrumbs.vue'
-import NoticeBanner from '~/components/ui/NoticeBanner.vue'
 import {usePageSeo} from '~/composables/usePageSeo'
 
 usePageSeo(
@@ -25,10 +24,10 @@ const tutorials: Tutorial[] = [
   {
     id: 1,
     title: '快速游玩指南',
-    description: '了解如何快速开始悠哉世界的冒险。',
+    description: '从安装整合包、注册登录到进入生存世界，学会使用游玩指引手册、地图和传送锚点。',
     image: 'https://assets.mcyzw.top/images/background_9.webp',
     category: '入门|玩法',
-    date: '2025-11-23',
+    date: '2026-12-31',
     link: '/tutorials/quick_play_guide',
     sticky: true,
   },
@@ -95,10 +94,6 @@ function formatDate(dateString: string) {
     <br><br>
 
     <Breadcrumbs :items="[{ label: '主页', to: '/' }, { label: '教程中心主页' }]"/>
-
-    <NoticeBanner contained>
-      <strong>提示：</strong>此页面及其子页面部分内容属于前 Bedrock 版服务器的遗留内容，正在逐步更新中！
-    </NoticeBanner>
 
     <section class="tutorials">
       <div class="container">

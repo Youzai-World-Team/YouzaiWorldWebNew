@@ -10,11 +10,11 @@ let isAnimating = false
 const active = computed(() => worlds.find((w) => w.id === activeId.value)!)
 
 function isDisabled(w: WorldInfo) {
-  return w.id === 'more' || w.id === activeId.value
+  return w.id === activeId.value
 }
 
 function switchWorld(w: WorldInfo) {
-  if (w.id === 'more' || isDisabled(w) || isAnimating) return
+  if (isDisabled(w) || isAnimating) return
   isAnimating = true
   fadeOut.value = true
   window.setTimeout(() => {
@@ -46,16 +46,6 @@ function switchWorld(w: WorldInfo) {
             <ul class="world-main-features">
               <li v-for="(f, i) in active.features" :key="i">{{ f }}</li>
             </ul>
-            <div style="margin-top: 28px; text-align: right;">
-              <div
-                v-if="active.applyLink"
-                style="display: flex; gap: 12px; justify-content: flex-end; flex-wrap: wrap;"
-              >
-                <NuxtLink :to="active.applyLink" class="btn-primary">
-                  申请权限
-                </NuxtLink>
-              </div>
-            </div>
           </div>
         </div>
 
@@ -77,7 +67,7 @@ function switchWorld(w: WorldInfo) {
         </div>
       </div>
       <br><br>
-      <p class="ranking-note">我们会定期备份世界数据，确保您的游戏体验安全无忧~</p>
+      <p class="ranking-note">在游戏中按 <kbd>Shift</kbd> + <kbd>F</kbd>，打开「切换世界」查看当前可进入的世界。</p>
     </div>
   </section>
 </template>
